@@ -1,0 +1,8 @@
+package com.screenrec.app;
+import android.app.*;import android.os.*;import android.content.*;import android.media.projection.*;import android.widget.*;import android.view.*;import java.io.*;
+public class MainActivity extends Activity {
+ public void onCreate(Bundle b){super.onCreate(b); show();}
+ void show(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,64,32,32);TextView t=new TextView(this);t.setText("SCREEN REC\nLocal screen recorder");t.setTextSize(28);l.addView(t);Button start=new Button(this);start.setText("Start recording");l.addView(start);start.setOnClickListener(v->startActivityForResult(getSystemService(MediaProjectionManager.class).createScreenCaptureIntent(),1));Button stop=new Button(this);stop.setText("Stop recording");l.addView(stop);stop.setOnClickListener(v->{stopService(new Intent(this,Recorder.class));});Button refresh=new Button(this);refresh.setText("Review recordings");l.addView(refresh);refresh.setOnClickListener(v->{File[] fs=getFilesDir().listFiles((d,n)->n.endsWith(".mp4"));if(fs==null||fs.length==0){Toast.makeText(this,"No recordings",0).show();return;}String[] names=new String[fs.length];for(int i=0;i<fs.length;i++)names[i]=fs[i].getName();new AlertDialog.Builder(this).setItems(names,(a,i)->{VideoView video=new VideoView(this);setContentView(video);video.setVideoPath(fs[i].getAbsolutePath());MediaController c=new MediaController(this);video.setMediaController(c);video.start();}).show();});setContentView(l);}
+ protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==1&&c==RESULT_OK&&d!=null)startForegroundService(new Intent(this,Recorder.class).putExtra("code",c).putExtra("data",d));}
+ public void onBackPressed(){show();}
+}
